@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Complementos de Matemáticas · Máster</title>
+<meta name="theme-color" content="#16506b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CFDM Máster">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE: formal y sereno; preparación de examen de máster en la especialidad de Matemáticas.
+   IDEA: el acta académica — cada unidad es una fila que se va completando.
+   PICTURE: en inicio, el acta de 9 unidades; en PISA, el estímulo real del problema a gran tamaño.
+   COLOUR and TYPE: blanco, azul petróleo #16506b dominante, coral como acento, verde azulado para aciertos; Archivo + Atkinson Hyperlegible.
+   LAYOUT: una columna de hasta 920px; pestañas Inicio · Temario · Test · Cortas · PISA · Desarrollo · Simulacro. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1519);--panel:light-dark(#f3f6f8,#172128);--soft:light-dark(#e4ecf1,#203039);--line:light-dark(#cbd8e0,#2e424d);
+  --ink:light-dark(#142028,#e8eff3);--muted:light-dark(#506370,#a6b8c3);
+  --main:light-dark(#16506b,#7cc0e0);--main-soft:light-dark(#dcebf3,#173847);--slate:light-dark(#3a4a5c,#a9bccf);
+  --ok:light-dark(#11685f,#6fd1c2);--ok-soft:light-dark(#dcf1ee,#12342f);--bad:light-dark(#b3261e,#ff8a80);--bad-soft:light-dark(#fbe1de,#3d1c1a);
+  --gold:light-dark(#b4532f,#f0a183);--gold-soft:light-dark(#f8e6de,#3d2219);
+  --display:"Archivo",system-ui,sans-serif;--body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,5.6vw,2.7rem)}h2{font-size:clamp(1.3rem,4vw,1.7rem)}h3{font-size:1.12rem}h4{font-size:1rem;color:var(--main);margin-top:.7em}
+p{margin:0}.muted{color:var(--muted)}.small{font-size:.88rem}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header.top{border-bottom:3px solid var(--main);padding-bottom:12px}
+.kicker{font-size:.9rem;color:var(--main);font-weight:700}
+.sub{color:var(--muted);font-size:.95rem;margin-top:4px}
+nav{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:5px;flex-wrap:wrap}
+@media(min-width:700px){nav{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:5}}
+nav button{flex:1 1 86px;min-height:44px;border:0;background:transparent;border-radius:10px;font-family:var(--display);font-weight:700}
+nav button[aria-selected=true]{background:var(--main);color:light-dark(#fff,#08202b)}
+.btn{min-height:44px;padding:9px 18px;border-radius:12px;border:2px solid var(--main);background:var(--main);color:light-dark(#fff,#08202b);font-family:var(--display);font-weight:700;font-size:1rem}
+.btn.ghost{background:transparent;color:var(--main)}
+.btn.warn{border-color:var(--bad);background:transparent;color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:14px}
+.acta{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.acta .ar{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;width:100%;text-align:left}
+.acta .ar:last-child{border-bottom:0}.acta .ar:hover{background:var(--panel)}
+.acta .n{font-family:var(--display);font-weight:800;color:var(--main);font-size:1.15rem;text-align:center}
+.acta .t b{display:block;font-family:var(--display);font-size:.98rem;line-height:1.2}
+.meter{display:block;height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--main);transition:width .8s ease}
+.meter.f i{background:var(--gold)}
+.acta .pc{text-align:right;font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted);line-height:1.35}
+.acta .pc b{font-family:var(--display);font-size:1.1rem;color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:7px;border-radius:9px;margin-right:6px;background:var(--main);vertical-align:middle}
+.legend span.f::before{background:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:clamp(1.25rem,4.4vw,1.7rem);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:.78rem}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.acta .ar{grid-template-columns:1.8em minmax(0,1fr) 5.4em;gap:8px;padding:10px}}
+.exam-box{border-left:4px solid var(--main);background:var(--main-soft);border-radius:0 12px 12px 0;padding:12px 16px}
+.exam-box ul{margin:.4em 0 0;padding-left:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-size:.9rem;text-align:left}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:light-dark(#fff,#08202b)}
+.chip.right{background:var(--ok-soft)!important;border-color:var(--ok)!important;color:var(--ink)!important;font-weight:700}
+.chip.wrong{background:var(--bad-soft)!important;border-color:var(--bad)!important;color:var(--ink)!important}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.92rem}
+select,textarea{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:9px;font-size:16px;min-height:44px}
+textarea{width:100%;min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.lesson,.ans{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.lesson ul,.ans ul,.ans ol,.lesson ol{margin:.2em 0;padding-left:1.25em}.lesson li,.ans li{margin:.25em 0}
+.lesson b,.ans b{color:var(--main)}
+.lesson table{border-collapse:collapse;width:100%;min-width:440px;font-size:.92rem;margin:.3em 0}
+.lesson th,.lesson td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.lesson th{background:var(--soft)}
+.scroll{overflow-x:auto}
+.tip{border:1.5px dashed var(--gold);background:var(--gold-soft);border-radius:12px;padding:9px 13px;font-size:.94rem}
+.tip b{color:var(--gold)!important}
+.tag{align-self:flex-start;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--main-soft);color:var(--main)}
+.tag.src{background:var(--soft);color:var(--slate)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main);width:0;transition:width .3s}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--muted)}
+.prompt{font-family:var(--display);font-weight:700;font-size:clamp(1.05rem,3.5vw,1.3rem);line-height:1.35}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;align-items:start;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px;line-height:1.4}
+.choice .l{font-family:var(--display);font-weight:800;color:var(--main)}
+.choice:hover:not(:disabled){border-color:var(--main)}
+.choice:disabled{cursor:default}
+.choice.sel{border-color:var(--main);background:var(--main-soft)}
+.choice.right{border-color:var(--ok);background:var(--ok-soft)}.choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{padding:12px 14px;border-radius:12px;border:1.5px solid}
+.fb.ok{background:var(--ok-soft);border-color:var(--ok)}.fb.ko{background:var(--bad-soft);border-color:var(--bad)}
+.fb p{margin-top:4px}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,11vw,4.2rem);line-height:1}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.parts div{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.parts b{font-family:var(--display);font-size:1.35rem}
+@media(max-width:560px){.parts{grid-template-columns:1fr}}
+.review{display:flex;flex-direction:column;gap:8px}
+.review div{border-left:4px solid var(--bad);background:var(--bad-soft);padding:8px 12px;border-radius:0 10px 10px 0;font-size:.93rem}
+.flash{border:2px solid var(--main);border-radius:16px;background:var(--bg);min-height:200px;padding:clamp(16px,4vw,26px);display:flex;flex-direction:column;gap:12px;justify-content:center}
+.flash .front{font-family:var(--display);font-weight:700;font-size:clamp(1.15rem,3.8vw,1.45rem);line-height:1.3;text-align:center}
+.flash.back{justify-content:flex-start;border-color:var(--gold)}
+.flash .back-q{font-family:var(--display);font-weight:700;color:var(--muted);font-size:.95rem;border-bottom:1px solid var(--line);padding-bottom:8px}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);text-align:left;width:100%}
+.pick[aria-pressed=true]{border-color:var(--main);background:var(--main-soft)}
+.pick .box{flex:none;width:22px;height:22px;border:2px solid var(--main);border-radius:50%;margin-top:2px;display:grid;place-items:center;font-weight:800;color:var(--main);font-size:.8rem}
+.rub{display:flex;flex-wrap:wrap;gap:6px}
+.rub button{flex:1 1 56px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:700}
+.rub button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1d0f08)}
+.rubtxt{font-size:.85rem;color:var(--muted)}
+.speak{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--slate);background:transparent;color:var(--slate);font-weight:700;font-size:.9rem}
+.speak[aria-pressed=true]{background:var(--slate);color:var(--bg)}
+/* PISA */
+.stim{display:flex;flex-direction:column;gap:8px}
+.stim button{padding:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:block;width:100%;cursor:zoom-in}
+.stim img{display:block;width:100%;height:auto}
+.dim{display:flex;flex-direction:column;gap:6px}
+.dim h4{margin:0}
+.just{font-size:.92rem;border-left:3px solid var(--line);padding-left:10px}
+.just.ok{border-color:var(--ok)}.just.ko{border-color:var(--bad)}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:20;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px 12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.zoom img{max-width:none;width:min(1100px,180vw);height:auto;background:#fff;border-radius:8px}
+.zoom .btn{position:sticky;top:0;align-self:flex-end}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.92rem;z-index:30;max-width:90vw}
+.note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){body{font-size:16px}.card .card{padding:12px;border-radius:12px}.card .flash{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="kicker">Máster de Profesorado · Especialidad de Matemáticas</p>
+    <h1>Complementos para la formación disciplinar en Matemáticas</h1>
+    <p class="sub">Temario, test, preguntas cortas, clasificación de problemas PISA, desarrollo de saberes y simulacros</p>
+  </header>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" data-v="inicio">Inicio</button>
+    <button role="tab" data-v="temario">Temario</button>
+    <button role="tab" data-v="test">Test</button>
+    <button role="tab" data-v="cortas">Cortas</button>
+    <button role="tab" data-v="pisa">PISA</button>
+    <button role="tab" data-v="desarrollo">Desarrollo</button>
+    <button role="tab" data-v="simulacro">Simulacro</button>
+  </nav>
+  <main id="view"><p class="muted">Cargando…</p></main>
+  <p class="note" id="syncNote">Tu progreso se guarda solo en este dispositivo. Haz de vez en cuando «Exportar progreso» en Inicio y guarda el código como copia de seguridad.</p>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+{
+const KEY='cfdm-master-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L='abcdef';
+const SRC={AA1:'AA1 · aula',Nueva:'Del temario'};
+const DIMS=[['c','Contenido',{CA:'Cantidad',CR:'Cambio y relaciones',EF:'Espacio y forma',ID:'Incertidumbre y datos'}],['p','Proceso',{F:'Formular',E:'Emplear',I:'Interpretar y evaluar',R:'Razonamiento'}],['x','Contexto',{P:'Personal',O:'Ocupacional',S:'Social',C:'Científico'}],['d','Dificultad',{B:'Baja (1a-2)',M:'Moderada (3-4)',A:'Alta (5-6)'}]];
+let D=null,QS=[],CO=[],DV=[],PI=[],U={},P={q:{},f:{},pi:{},ex:[],ts:0};
+const view=$('#view');
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const uname=n=>'Unidad '+n;
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('es-ES',{maximumFractionDigits:2});
+/* ---------- progreso ---------- */
+function loadLocal(){try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);if(p&&p.q)P=Object.assign({q:{},f:{},pi:{},ex:[],ts:0},p)}}catch(e){}}
+function save(){P.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function merge(a,b){const o={q:Object.assign({},a.q),f:Object.assign({},a.f),pi:Object.assign({},a.pi),ex:[...(a.ex||[])],ts:Math.max(a.ts||0,b.ts||0)};
+  for(const[k,v]of Object.entries(b.q||{})){const c=o.q[k];if(!c||(v[3]||0)>(c[3]||0))o.q[k]=v}
+  for(const K of['f','pi'])for(const[k,v]of Object.entries(b[K]||{})){const c=o[K][k];if(!c||(v[1]||0)>(c[1]||0))o[K][k]=v}
+  const seen=new Set(o.ex.map(e=>e.t));for(const e of(b.ex||[]))if(!seen.has(e.t))o.ex.push(e);
+  o.ex.sort((x,y)=>x.t-y.t);o.ex=o.ex.slice(-40);return o}
+function rec(id,ok){const r=P.q[id]||[0,0,0,0];if(ok){r[0]++;r[2]=1}else{r[1]++;r[2]=0}r[3]=Date.now();P.q[id]=r}
+function qstate(id){const r=P.q[id];if(!r)return'new';if(r[2]===1&&r[0]>=2)return'mastered';return r[2]===1?'ok':'bad'}
+const known=k=>P.f[k]&&P.f[k][0]===1;
+function ustats(u){const qs=QS.filter(q=>q.u===u);const m=qs.filter(q=>qstate(q.id)==='mastered').length;
+  let fn,fk,flabel;
+  if(u<=3){const fs=CO.filter(f=>f.u===u);fn=fs.length;fk=fs.filter(f=>known('c'+f.id)).length;flabel='cortas'}
+  else if(u===4){fn=PI.length;fk=PI.filter(x=>P.pi[x.id]&&P.pi[x.id][0]===4).length;flabel='PISA'}
+  else{const fs=DV.filter(f=>f.u===u);fn=fs.length;fk=fs.filter(f=>known('d'+f.id)).length;flabel='saberes'}
+  return{n:qs.length,m,pc:qs.length?Math.round(100*m/qs.length):0,fn,fk,fpc:fn?Math.round(100*fk/fn):0,flabel}}
+/* ---------- voz ---------- */
+let speakingBtn=null;
+function plain(h){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('li,h4,th,td').forEach(li=>li.append('. '));return d.textContent.replace(/\s+/g,' ').replace(/\.\s*\./g,'.').trim()}
+function stopVoice(){try{speechSynthesis.cancel()}catch(e){}if(speakingBtn){speakingBtn.setAttribute('aria-pressed','false');speakingBtn.textContent='▶ Escuchar'}speakingBtn=null}
+function speak(btn,text){
+  if(speakingBtn===btn){stopVoice();return}stopVoice();
+  if(!('speechSynthesis' in window)){toast('Este navegador no puede leer en voz alta');return}
+  speakingBtn=btn;btn.setAttribute('aria-pressed','true');btn.textContent='■ Detener';
+  const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));const sc=v=>(/natural|online|google|neural|premium|enhanced/i.test(v.name)?10:0)+(/es[-_]ES/i.test(v.lang)?3:0);vs.sort((a,b)=>sc(b)-sc(a));
+  const parts=[];let cur='';for(const s of text.split(/(?<=[.:;])\s+/)){if((cur+' '+s).length>220){if(cur)parts.push(cur);cur=s}else cur=cur?cur+' '+s:s}if(cur)parts.push(cur);
+  const done=()=>{if(speakingBtn===btn){btn.setAttribute('aria-pressed','false');btn.textContent='▶ Escuchar';speakingBtn=null}};
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='es-ES';if(vs[0])u.voice=vs[0];if(i===parts.length-1){u.onend=done;u.onerror=done}speechSynthesis.speak(u)});
+}
+const speakBtn=()=>`<button class="speak" data-say aria-pressed="false">▶ Escuchar</button>`;
+/* ---------- zoom de imágenes ---------- */
+function zoom(src){const z=document.createElement('div');z.className='zoom';z.innerHTML=`<button class="btn">Cerrar ✕</button><img src="${esc(src)}" alt="Estímulo PISA ampliado">`;z.onclick=e=>{if(e.target===z||e.target.tagName==='BUTTON')z.remove()};document.body.append(z);z.querySelector('button').focus()}
+const stimHtml=x=>`<div class="stim">${x.img.map(s=>`<button data-zoom="${esc(s)}" aria-label="Ampliar imagen del estímulo"><img src="${esc(s)}" alt="Estímulo PISA: ${esc(x.t)}" loading="lazy"></button>`).join('')}<span class="small muted">Toca la imagen para ampliarla. Fuente: estímulos PISA liberados (OCDE/INEE).</span></div>`;
+function bindZoom(root){root.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoom(b.dataset.zoom))}
+/* ---------- navegación ---------- */
+const TABS=['inicio','temario','test','cortas','pisa','desarrollo','simulacro'];
+let curU=1;
+function go(v){if(location.hash==='#'+v)route();else location.hash=v}
+function route(){const h=location.hash.slice(1);const v=TABS.includes(h)?h:'inicio';stopVoice();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));window.scrollTo(0,0);
+  ({inicio:home,temario,test:testSetup,cortas,pisa:pisaSetup,desarrollo,simulacro})[v]()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+/* ---------- inicio ---------- */
+function home(){
+  let ans=0,ok=0;for(const r of Object.values(P.q)){ans+=r[0]+r[1];ok+=r[0]}
+  const ck=CO.filter(f=>known('c'+f.id)).length,dk=DV.filter(f=>known('d'+f.id)).length,pk=PI.filter(x=>P.pi[x.id]&&P.pi[x.id][0]===4).length;
+  const best=(P.ex||[]).length?Math.max(...P.ex.map(e=>e.n)):null;
+  view.innerHTML=`<div class="wrap">
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><h2>Acta de estudio</h2><span class="small muted">Pulsa una unidad para estudiarla</span></div>
+    <div class="acta">${D.units.map(u=>{const s=ustats(u.n);return`<button class="ar" data-u="${u.n}"><span class="n">${u.n}</span><span class="t"><b>${esc(u.t)}</b>${s.n?`<span class="meter"><i data-w="${s.pc}"></i></span>`:''}<span class="meter f"><i data-w="${s.fpc}"></i></span></span><span class="pc"><b>${s.fk}/${s.fn}</b><br>${s.flabel}${s.n?` · test ${s.pc}%`:''}</span></button>`}).join('')}</div>
+    <div class="legend"><span>Test dominado (dos aciertos seguidos)</span><span class="f">Cortas y saberes que te sabes · casos PISA clasificados sin fallos</span></div>
+  </section>
+  <div class="stats">
+    <div class="stat"><b>${ck}/${CO.length}</b><small>preguntas cortas</small></div>
+    <div class="stat"><b>${pk}/${PI.length}</b><small>casos PISA perfectos</small></div>
+    <div class="stat"><b>${dk}/${DV.length}</b><small>saberes de desarrollo</small></div>
+    <div class="stat"><b>${best==null?'—':fmt(best)}</b><small>mejor simulacro</small></div>
+  </div>
+  <section class="card">
+    <h3>Cómo es el examen final (90 minutos)</h3>
+    <div class="exam-box"><ul>
+      <li><b>Pregunta 1 (20 %):</b> cuatro preguntas cortas de las unidades 1 a 3. → pestaña <i>Cortas</i>.</li>
+      <li><b>Pregunta 2 (40 %):</b> caso práctico: clasificar un problema tipo PISA (contenido, proceso, contexto y dificultad) argumentando con el enunciado. → pestaña <i>PISA</i>.</li>
+      <li><b>Pregunta 3 (40 %):</b> desarrollo de uno de tres conocimientos propuestos de las unidades 5 a 9: aspectos de su enseñanza-aprendizaje. → pestaña <i>Desarrollo</i>.</li></ul>
+      <p class="small" style="margin-top:6px">Evaluación: AE1 10 % · AE2 20 % · AE3 20 % · examen 50 %. Para aprobar hace falta al menos un 5 en el examen y en la nota final, y un 5 en la evaluación continua para presentarse.</p></div>
+    <div class="row"><button class="btn" data-go="simulacro">Hacer un simulacro</button><button class="btn ghost" data-go="pisa">Clasificar PISA</button><button class="btn ghost" data-go="desarrollo">Repasar saberes</button></div>
+  </section>
+  <section class="card">
+    <h3>Tu progreso</h3>
+    <p class="small muted">Copia el código para guardarlo o pasarlo a otro dispositivo.</p>
+    <div class="row"><button class="btn ghost" id="exp">Exportar progreso</button><button class="btn ghost" id="imp">Importar progreso</button><button class="btn warn" id="rst">Borrar progreso</button></div>
+    <div id="io" hidden><textarea id="ioText" aria-label="Código de progreso"></textarea><div class="row" style="margin-top:8px" id="ioBtns"></div></div>
+  </section>
+  <p class="small muted">Material: presentaciones y apuntes de las unidades 1-9, AA1 del aula, apuntes de examen, resúmenes de los sentidos, mapa de dificultades y estímulos PISA liberados (INEE/OCDE). Los casos PISA 2022 llevan la clasificación oficial; en los estímulos clásicos se indica qué parte es oficial y cuál estimada.</p>
+  </div>`;
+  requestAnimationFrame(()=>view.querySelectorAll('.meter i').forEach(f=>f.style.width=f.dataset.w+'%'));
+  view.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{curU=+b.dataset.u;go('temario')});
+  view.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const io=$('#io'),ta=$('#ioText'),bt=$('#ioBtns');
+  $('#exp').onclick=()=>{io.hidden=false;ta.hidden=false;ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(P))));ta.readOnly=true;bt.innerHTML='<button class="btn" id="cp">Copiar código</button>';$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);toast('Código copiado')}catch(e){ta.select();toast('Selecciona y copia el texto')}}};
+  $('#imp').onclick=()=>{io.hidden=false;ta.hidden=false;ta.readOnly=false;ta.value='';ta.placeholder='Pega aquí el código exportado';bt.innerHTML='<button class="btn" id="mg">Añadir a mi progreso</button><button class="btn ghost" id="rp">Sustituir mi progreso</button>';
+    const read=()=>{try{const p=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!p||typeof p.q!=='object')throw 0;return p}catch(e){toast('El código no es válido');return null}};
+    $('#mg').onclick=()=>{const p=read();if(p){P=merge(P,p);save();toast('Progreso importado');home()}};
+    $('#rp').onclick=()=>{const p=read();if(p){P=Object.assign({q:{},f:{},pi:{},ex:[]},p);save();toast('Progreso sustituido');home()}}};
+  $('#rst').onclick=()=>{io.hidden=false;ta.hidden=true;bt.innerHTML='<span class="small">¿Seguro? Se borrará todo tu progreso.</span><button class="btn warn" id="ok2">Sí, borrar</button><button class="btn ghost" id="no2">Cancelar</button>';
+    $('#ok2').onclick=()=>{P={q:{},f:{},pi:{},ex:[],ts:Date.now()};save();toast('Progreso borrado');home()};$('#no2').onclick=()=>{io.hidden=true}};
+}
+/* ---------- temario ---------- */
+function temario(){
+  const u=U[curU],s=ustats(curU);
+  const where=curU<=3?'cortas':curU===4?'pisa':'desarrollo';
+  view.innerHTML=`<div class="wrap"><section class="card"><div class="chips" id="uc">${D.units.map(x=>`<button class="chip" data-c="${x.n}" aria-pressed="${x.n===curU}">${x.n}. ${esc(x.t)}</button>`).join('')}</div></section>
+    <section class="card"><div class="tags"><span class="tag">${uname(u.n)}</span><span class="tag src">${esc(u.c)}</span></div>
+    <div class="row" style="justify-content:space-between"><h2>${esc(u.t)}</h2>${speakBtn()}</div>
+    <div class="lesson scroll">${u.h}</div>
+    <div class="row">${s.n?'<button class="btn" id="pt">Test de esta unidad</button>':''}<button class="btn ghost" id="pf">${curU<=3?'Preguntas cortas':curU===4?'Clasificar casos PISA':'Saberes de esta unidad'}</button></div>
+    <div class="row"><button class="btn ghost" id="prev" ${curU===1?'disabled':''}>← Anterior</button><button class="btn ghost" id="next" ${curU===9?'disabled':''}>Siguiente →</button></div></section></div>`;
+  view.querySelectorAll('#uc .chip').forEach(c=>c.onclick=()=>{curU=+c.dataset.c;temario()});
+  view.querySelector('[data-say]').onclick=e=>speak(e.currentTarget,u.t+'. '+plain(u.h));
+  if($('#pt'))$('#pt').onclick=()=>{tsel=new Set([curU]);go('test')};
+  $('#pf').onclick=()=>{if(where==='cortas'){csel=new Set([curU]);cdeck=null}if(where==='desarrollo'){dsel=new Set([curU]);ddeck=null}go(where)};
+  $('#prev').onclick=()=>{curU--;temario()};$('#next').onclick=()=>{curU++;temario()};
+}
+/* ---------- test ---------- */
+let tsel=null;
+const noShuffle=q=>q.o.some(o=>/ambas|ninguna|otras dos|anteriores|^verdadero|^falso/i.test(o));
+const orderOf=q=>noShuffle(q)?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i));
+function tpool(mode){return QS.filter(q=>tsel.has(q.u)&&(mode==='bad'?qstate(q.id)==='bad':mode==='new'?qstate(q.id)==='new':true))}
+function testSetup(){
+  if(!tsel)tsel=new Set(D.units.map(u=>u.n));
+  const cnt=n=>QS.filter(q=>q.u===n).length;
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Práctica de test</h2>
+   <p class="muted small">Preguntas de la AA1 del aula y del temario, con corrección inmediata. Algunas son de respuesta múltiple: marca todas las correctas y pulsa «Comprobar».</p>
+   <div class="chips" id="uc">${D.units.filter(u=>cnt(u.n)).map(u=>`<button class="chip" data-c="${u.n}" aria-pressed="${tsel.has(u.n)}">${u.n}. ${esc(u.t)} <small>${cnt(u.n)}</small></button>`).join('')}</div>
+   <div class="row" style="align-items:flex-end">
+    <label class="f">Modo<select id="mode"><option value="smart">Repaso inteligente (falladas y nuevas primero)</option><option value="bad">Solo las que he fallado</option><option value="new">Solo las que no he visto</option><option value="all">Todas</option></select></label>
+    <label class="f">Preguntas<select id="cnt"><option>10</option><option selected>20</option><option value="999">Todas</option></select></label></div>
+   <div class="row"><button class="btn" id="go">Empezar</button><span class="small muted" id="avail"></span></div></section></div>`;
+  const upd=()=>{const n=tpool($('#mode').value).length;$('#avail').textContent=n?`${n} disponibles`:'No hay preguntas con esta selección';$('#go').disabled=!n};
+  view.querySelectorAll('#uc .chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.c;tsel.has(n)?tsel.delete(n):tsel.add(n);c.setAttribute('aria-pressed',tsel.has(n));upd()});
+  $('#mode').onchange=upd;upd();
+  $('#go').onclick=()=>{const m=$('#mode').value;let qs=shuffle(tpool(m));if(m==='smart'){const w={bad:0,new:1,ok:2,mastered:3};qs.sort((a,b)=>w[qstate(a.id)]-w[qstate(b.id)])}runPractice(qs.slice(0,+$('#cnt').value))};
+}
+function runPractice(qs){
+  let i=0,ok=0,done=0;const wrong=[];
+  function show(){
+    const q=qs[i],ord=orderOf(q);let sel=new Set();
+    view.innerHTML=`<div class="wrap"><section class="card">
+      <div class="qhead"><span>Pregunta ${i+1} de ${qs.length}</span><span>${ok} aciertos</span></div>
+      <div class="bar"><i style="width:${100*i/qs.length}%"></i></div>
+      <div class="tags"><span class="tag">${uname(q.u)}</span><span class="tag src">${esc(SRC[q.s])}</span>${q.m?'<span class="tag src">Respuesta múltiple</span>':''}</div>
+      <p class="prompt">${esc(q.q)}</p>
+      <div class="choices">${ord.map((k,j)=>`<button class="choice" data-k="${k}"><span class="l">${L[j]})</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>
+      ${q.m?'<div class="row"><button class="btn" id="chk" disabled>Comprobar</button></div>':''}
+      <div id="fb" role="status" aria-live="polite"></div>
+      <div class="row"><button class="btn" id="nx" hidden>${i+1<qs.length?'Siguiente':'Ver resultado'}</button><button class="btn ghost" id="qt">Terminar</button></div></section></div>`;
+    const cs=[...view.querySelectorAll('.choice')];
+    const grade=()=>{const good=q.a.length===sel.size&&q.a.every(k=>sel.has(k));rec(q.id,good);save();done++;if(good)ok++;else{wrong.push(q);if(qs.length-i>4)qs.splice(i+4,0,q)}
+      cs.forEach(x=>{x.disabled=true;const k=+x.dataset.k;if(q.a.includes(k))x.classList.add('right');else if(sel.has(k))x.classList.add('wrong')});
+      const letters=q.a.map(k=>L[ord.indexOf(k)]).sort().join(', ');
+      $('#fb').innerHTML=`<div class="fb ${good?'ok':'ko'}"><b>${good?'Correcto.':'No es correcta.'}</b>${good?'':` ${q.m?'Las correctas son':'La respuesta es la'} <b>${letters}</b>.`}<p>${esc(q.e)}</p></div>`;
+      if($('#chk'))$('#chk').hidden=true;$('#nx').hidden=false;$('#nx').focus()};
+    cs.forEach(c=>c.onclick=()=>{const k=+c.dataset.k;if(q.m){sel.has(k)?sel.delete(k):sel.add(k);c.classList.toggle('sel',sel.has(k));$('#chk').disabled=!sel.size}else{sel=new Set([k]);grade()}});
+    if($('#chk'))$('#chk').onclick=grade;
+    $('#nx').onclick=()=>{i++;i<qs.length?show():finish()};$('#qt').onclick=finish;
+  }
+  function finish(){const uniq=[...new Map(wrong.map(q=>[q.id,q])).values()];
+    view.innerHTML=`<div class="wrap"><section class="card"><h2>Fin de la práctica</h2><p class="big">${ok} / ${done}</p><p class="muted">aciertos</p>
+    ${uniq.length?`<h3>Para repasar</h3><div class="review">${uniq.map(q=>`<div><b>${esc(q.q)}</b><br>✓ ${q.a.map(k=>esc(q.o[k])).join(' · ')}<br><span class="muted">${esc(q.e)}</span></div>`).join('')}</div>`:'<p>Sin fallos.</p>'}
+    <div class="row"><button class="btn" id="again">Seguir practicando</button><button class="btn ghost" id="hm">Inicio</button></div></section></div>`;
+    $('#again').onclick=testSetup;$('#hm').onclick=()=>go('inicio');window.scrollTo(0,0)}
+  show();
+}
+/* ---------- fichas genéricas (cortas y desarrollo) ---------- */
+function deckView(cfg){
+  const {title,intro,all,units,sel,pref,front,back,label}=cfg;
+  let st=cfg.state();
+  const pool=all.filter(f=>sel.has(f.u)&&(st.only==='all'||!known(pref+f.id)));
+  if(!st.deck||!st.deck.length||st.deck.some(f=>!pool.includes(f)))st.deck=shuffle(pool);
+  const kn=all.filter(f=>sel.has(f.u)&&known(pref+f.id)).length,tot=all.filter(f=>sel.has(f.u)).length;
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>${title}</h2><p class="small muted">${intro}</p>
+   <div class="chips" id="uc">${units.map(u=>`<button class="chip" data-c="${u.n}" aria-pressed="${sel.has(u.n)}">${u.n}. ${esc(u.t)}</button>`).join('')}</div>
+   <div class="row"><label class="f">Mostrar<select id="fo"><option value="all">Todas</option><option value="pend">Solo las que no me sé</option></select></label><span class="small muted">Te sabes ${kn} de ${tot}</span></div></section>
+   <section id="card"></section>
+   ${cfg.list?`<section class="card"><h3>Índice</h3><div class="chips">${all.filter(f=>sel.has(f.u)).map(f=>`<button class="chip" data-j="${f.id}">${known(pref+f.id)?'✓ ':''}${esc(label(f))}</button>`).join('')}</div></section>`:''}</div>`;
+  $('#fo').value=st.only;$('#fo').onchange=()=>{st.only=$('#fo').value;st.deck=null;cfg.redraw()};
+  view.querySelectorAll('#uc .chip').forEach(c=>c.onclick=()=>{const n=+c.dataset.c;sel.has(n)?sel.delete(n):sel.add(n);st.deck=null;cfg.redraw()});
+  view.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const f=all.find(x=>x.id===+b.dataset.j);st.deck=[f,...st.deck.filter(x=>x!==f)];draw(true);$('#card').scrollIntoView({behavior:'smooth'})});
+  function draw(flipNow){
+    const box=$('#card');
+    if(!st.deck.length){box.innerHTML=`<div class="card"><p>${st.only==='pend'?'Te sabes todas las de esta selección.':'Selecciona al menos una unidad.'}</p></div>`;return}
+    const f=st.deck[0];
+    const showBack=()=>{box.innerHTML=`<div class="flash back"><div class="row" style="justify-content:space-between"><span class="tag">${esc(label(f))}</span>${speakBtn()}</div><p class="back-q">${esc(front(f))}</p><div class="ans">${back(f)}</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="yes">Me la sé</button><button class="btn ghost" id="no">Repasar más tarde</button></div>`;
+      box.querySelector('[data-say]').onclick=e=>speak(e.currentTarget,plain(back(f)));
+      $('#yes').onclick=()=>{stopVoice();P.f[pref+f.id]=[1,Date.now()];save();st.deck.shift();cfg.redraw()};
+      $('#no').onclick=()=>{stopVoice();P.f[pref+f.id]=[0,Date.now()];save();const c=st.deck.shift();st.deck.splice(Math.min(3,st.deck.length),0,c);cfg.redraw()}};
+    if(flipNow){showBack();return}
+    box.innerHTML=`<div class="flash"><span class="tag">${esc(label(f))}</span><p class="front">${esc(front(f))}</p></div>
+     <div class="row" style="margin-top:12px"><button class="btn" id="flip">Dar la vuelta</button><button class="btn ghost" id="skip">Pasar</button></div>`;
+    $('#flip').onclick=showBack;$('#skip').onclick=()=>{st.deck.push(st.deck.shift());draw()};
+  }
+  draw();
+}
+let csel=null,cdeck=null,conly='all',dsel=null,ddeck=null,donly='all';
+const cst={get deck(){return cdeck},set deck(v){cdeck=v},get only(){return conly},set only(v){conly=v}};
+const dst={get deck(){return ddeck},set deck(v){ddeck=v},get only(){return donly},set only(v){donly=v}};
+function cortas(){if(!csel)csel=new Set([1,2,3]);
+  deckView({title:'Preguntas cortas (pregunta 1 del examen)',intro:'Cuatro preguntas de respuesta corta de las unidades 1 a 3. Contesta mentalmente o en papel en pocas líneas y da la vuelta para comparar.',all:CO,units:D.units.filter(u=>u.n<=3),sel:csel,pref:'c',state:()=>cst,front:f=>f.q,back:f=>f.h,label:f=>uname(f.u),redraw:cortas})}
+function desarrollo(){if(!dsel)dsel=new Set([5,6,7,8,9]);
+  deckView({title:'Desarrollo de saberes (pregunta 3 del examen)',intro:'En el examen eliges uno de tres conocimientos y desarrollas los aspectos de su enseñanza-aprendizaje en Secundaria y Bachillerato. Esquema recomendado: definición, saberes básicos por cursos, orientaciones y estrategias, actividades tipo, recursos, dificultades y conexiones.',all:DV,units:D.units.filter(u=>u.n>=5),sel:dsel,pref:'d',state:()=>dst,list:true,
+    front:f=>`${f.code} ${f.t}: aspectos a tener en cuenta en su enseñanza-aprendizaje en Secundaria y Bachillerato.`,back:f=>f.h,label:f=>`${f.code} ${f.t}`,redraw:desarrollo})}
+/* ---------- PISA ---------- */
+let pfil='all',pcur=null;
+function judge(x,ans){const r={};let n=0;for(const[k]of DIMS){const okk=ans[k]===x[k]||(x.alt[k]||[]).includes(ans[k]);r[k]=okk;if(okk)n++}return{r,n}}
+function pisaCase(x,root,onDone,opts={}){
+  const ans={};
+  root.innerHTML=`<div class="card"><div class="tags"><span class="tag">${esc(x.t)}</span><span class="tag src">${esc(DIMS[0][2][x.c])}</span></div>
+   ${stimHtml(x)}<p class="prompt">${esc(x.q)}</p>
+   ${DIMS.map(([k,name,opt])=>`<div class="dim" data-d="${k}"><h4>${name}</h4><div class="chips">${Object.entries(opt).map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="false">${esc(t)}</button>`).join('')}</div><div class="jt"></div></div>`).join('')}
+   <div class="row"><button class="btn" id="pchk" disabled>Comprobar clasificación</button>${opts.skip?'<button class="btn ghost" id="pskip">Otro caso</button>':''}</div><div id="pfb"></div></div>`;
+  bindZoom(root);
+  root.querySelectorAll('.dim').forEach(dm=>dm.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(root.dataset.done)return;ans[dm.dataset.d]=c.dataset.v;dm.querySelectorAll('.chip').forEach(z=>z.setAttribute('aria-pressed',z===c));root.querySelector('#pchk').disabled=Object.keys(ans).length<4}));
+  if(opts.skip)root.querySelector('#pskip').onclick=opts.skip;
+  root.querySelector('#pchk').onclick=()=>{root.dataset.done=1;const{r,n}=judge(x,ans);
+    root.querySelectorAll('.dim').forEach(dm=>{const k=dm.dataset.d;dm.querySelectorAll('.chip').forEach(c=>{c.disabled=true;const v=c.dataset.v;if(v===x[k])c.classList.add('right');else if(v===ans[k]&&!r[k])c.classList.add('wrong');else if(v===ans[k])c.classList.add('right')});
+      const altTxt=(x.alt[k]||[]).map(v=>DIMS.find(d=>d[0]===k)[2][v]).join(', ');
+      dm.querySelector('.jt').innerHTML=`<p class="just ${r[k]?'ok':'ko'}">${r[k]?'✓':'✗'} ${esc(x.j[k])}${k==='d'?` <b>(${esc(x.lvl)})</b>`:''}${altTxt?` <span class="muted">También se acepta: ${esc(altTxt)}.</span>`:''}</p>`});
+    root.querySelector('#pchk').hidden=true;
+    root.querySelector('#pfb').innerHTML=`<div class="fb ${n===4?'ok':'ko'}"><b>${n} de 4 dimensiones correctas.</b><p class="small">${esc(x.src)}</p><p class="small">En el examen no basta con acertar la categoría: hay que justificar cada dimensión con datos del enunciado, como en las explicaciones.</p></div>`;
+    onDone(n,ans)};
+}
+function pisaSetup(){
+  const list=PI.filter(x=>pfil==='all'||x.c===pfil||(pfil==='pend'&&!(P.pi[x.id]&&P.pi[x.id][0]===4)));
+  if(!pcur||!list.includes(pcur))pcur=list[0]||null;
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Clasificar problemas PISA (pregunta 2 del examen)</h2>
+   <p class="small muted">Mira el estímulo, lee la pregunta y elige contenido, proceso, contexto y nivel de dificultad. Al comprobar verás la justificación de cada dimensión.</p>
+   <div class="row"><label class="f">Ver<select id="pf"><option value="all">Todos los casos (${PI.length})</option><option value="pend">Los que no he clasificado sin fallos</option>${Object.entries(DIMS[0][2]).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+   <label class="f">Caso<select id="pc">${list.map(x=>`<option value="${x.id}">${P.pi[x.id]&&P.pi[x.id][0]===4?'✓ ':''}${esc(x.t)}</option>`).join('')}</select></label></div>
+   <div class="row"><button class="btn ghost" id="prand">Caso al azar</button></div></section><section id="pcase"></section>
+   <section class="card"><h3>Chuleta para justificar</h3><div class="lesson scroll">${U[4].h}</div></section></div>`;
+  $('#pf').value=pfil;$('#pf').onchange=()=>{pfil=$('#pf').value;pcur=null;pisaSetup()};
+  if(!pcur){$('#pcase').innerHTML='<div class="card"><p>No hay casos con este filtro.</p></div>';return}
+  $('#pc').value=pcur.id;$('#pc').onchange=()=>{pcur=PI.find(x=>x.id===+$('#pc').value);pisaSetup()};
+  $('#prand').onclick=()=>{pcur=shuffle(list.filter(x=>x!==pcur))[0]||pcur;pisaSetup()};
+  pisaCase(pcur,$('#pcase'),n=>{const prev=P.pi[pcur.id];P.pi[pcur.id]=[Math.max(n,prev&&prev[0]===4?4:0),Date.now()];save()},{skip:()=>{const i=list.indexOf(pcur);pcur=list[(i+1)%list.length];pisaSetup()}});
+}
+/* ---------- simulacro ---------- */
+let EX=null,exTick=null;
+const RUB1=[[0,'En blanco o incorrecta.'],[0.25,'Incompleta o imprecisa.'],[0.5,'Correcta y precisa.']];
+const RUB3=[[0,'En blanco o sin relación.'],[1,'Ideas sueltas.'],[2,'Saberes y alguna estrategia, sin estructura.'],[2.5,'Estructurada pero sin ejemplos ni recursos.'],[3,'Completa: saberes, estrategias, actividades y recursos.'],[3.5,'Completa con dificultades y conexiones.'],[4,'Completa, precisa, con ejemplos concretos y conexiones.']];
+function startTick(){clearInterval(exTick);const t=()=>{const e=$('#tm');if(!e||!EX){clearInterval(exTick);return}const s=Math.floor((Date.now()-EX.t0)/1000);e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};exTick=setInterval(t,1000);t()}
+function simulacro(){
+  if(EX&&EX.stage!=='end'){({p1:exP1,p2:exP2,p3:exP3})[EX.stage]();return}
+  const hist=(P.ex||[]).slice(-5).reverse();
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Simulacro de examen</h2>
+   <div class="exam-box"><ul><li><b>Pregunta 1 (2 puntos):</b> cuatro preguntas cortas de las unidades 1-3. Contesta en papel, compara con la respuesta modelo y puntúate (0 · 0,25 · 0,5).</li>
+   <li><b>Pregunta 2 (4 puntos):</b> clasifica un problema PISA; cada dimensión acertada vale 1 punto.</li>
+   <li><b>Pregunta 3 (4 puntos):</b> eliges uno de tres saberes de las unidades 5-9, lo desarrollas en papel y te puntúas de 0 a 4 con la rúbrica.</li></ul><p class="small">Tiempo de referencia: 90 minutos.</p></div>
+   <div class="row"><button class="btn" id="go">Empezar simulacro</button></div>
+   ${hist.length?`<div><h3 style="margin-bottom:6px">Últimos simulacros</h3><ul class="small">${hist.map(e=>`<li>${new Date(e.t).toLocaleDateString('es-ES')} · nota <b>${fmt(e.n)}</b> (P1 ${fmt(e.a)} + P2 ${fmt(e.b)} + P3 ${fmt(e.c)})</li>`).join('')}</ul></div>`:''}</section></div>`;
+  $('#go').onclick=()=>{
+    const cs=shuffle(CO);const pick=[];for(const u of shuffle([1,2,3]))pick.push(cs.find(f=>f.u===u));for(const f of cs){if(pick.length>=4)break;if(!pick.includes(f))pick.push(f)}
+    const us=shuffle([5,6,7,8,9]).slice(0,3);
+    EX={stage:'p1',t0:Date.now(),c:shuffle(pick).map(f=>({f,open:false,score:null})),pc:shuffle(PI)[0],pa:null,pn:null,dv:us.map(u=>shuffle(DV.filter(f=>f.u===u))[0]),dc:null,dopen:false,ds:null};
+    exP1()};
+}
+function exHead(t){return`<div class="qhead"><span>${t}</span><span class="timer">⏱ <span id="tm"></span></span></div>`}
+function exP1(){
+  view.innerHTML=`<div class="wrap"><section class="card">${exHead('Pregunta 1 · Preguntas cortas (2 puntos)')}
+   ${EX.c.map((c,k)=>`<div class="card"><h3>${k+1}. ${esc(c.f.q)}</h3>${c.open?`<div class="flash back"><span class="tag">Respuesta modelo</span><div class="ans">${c.f.h}</div></div><div class="rub">${RUB1.map(([v])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${c.score===v}">${fmt(v)}</button>`).join('')}</div><p class="rubtxt">${c.score!=null?esc(RUB1.find(r=>r[0]===c.score)[1]):RUB1.map(r=>fmt(r[0])+': '+esc(r[1])).join(' · ')}</p>`:`<div class="row"><button class="btn ghost" data-open="${k}">Mostrar respuesta modelo</button></div>`}</div>`).join('')}
+   <div class="row"><button class="btn" id="nx" ${EX.c.every(c=>c.score!=null)?'':'disabled'}>Ir a la pregunta 2 →</button></div></section></div>`;
+  startTick();
+  view.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{EX.c[+b.dataset.open].open=true;exP1()});
+  view.querySelectorAll('.rub button').forEach(b=>b.onclick=()=>{EX.c[+b.dataset.k].score=+b.dataset.v;exP1()});
+  $('#nx').onclick=()=>{EX.stage='p2';exP2()};
+}
+function exP2(){
+  view.innerHTML=`<div class="wrap"><section class="card">${exHead('Pregunta 2 · Caso práctico PISA (4 puntos)')}<p class="small muted">Antes de marcar, escribe en papel una justificación breve de cada dimensión.</p><div id="pcase"></div>
+   <div class="row"><button class="btn ghost" id="bk">← Pregunta 1</button><button class="btn" id="nx" ${EX.pn==null?'disabled':''}>Ir a la pregunta 3 →</button></div></section></div>`;
+  startTick();
+  if(EX.pn==null)pisaCase(EX.pc,$('#pcase'),(n,a)=>{EX.pn=n;EX.pa=a;$('#nx').disabled=false});
+  else{$('#pcase').innerHTML=`<div class="fb ${EX.pn===4?'ok':'ko'}"><b>${esc(EX.pc.t)}: ${EX.pn} de 4 dimensiones correctas.</b></div>`}
+  $('#bk').onclick=()=>{EX.stage='p1';exP1()};$('#nx').onclick=()=>{EX.stage='p3';exP3()};
+}
+function exP3(){
+  const d=EX.dc!=null?EX.dv[EX.dc]:null;
+  view.innerHTML=`<div class="wrap"><section class="card">${exHead('Pregunta 3 · Desarrollo (4 puntos)')}
+   <p>Elige <b>uno</b> de estos conocimientos y desarrolla los aspectos a tener en cuenta en su enseñanza-aprendizaje en Secundaria y Bachillerato:</p>
+   <div class="choices">${EX.dv.map((f,k)=>`<button class="pick" data-k="${k}" aria-pressed="${EX.dc===k}"><span class="box">${EX.dc===k?'✓':''}</span><span><span class="small muted">${uname(f.u)}</span><br><b>${esc(f.code)} ${esc(f.t)}</b></span></button>`).join('')}</div>
+   ${d?(EX.dopen?`<div class="flash back"><div class="row" style="justify-content:space-between"><span class="tag">Respuesta modelo · ${esc(d.code)} ${esc(d.t)}</span>${speakBtn()}</div><div class="ans">${d.h}</div></div>
+     <p style="font-weight:700">Tu puntuación (sobre 4):</p><div class="rub">${RUB3.map(([v])=>`<button data-v="${v}" aria-pressed="${EX.ds===v}">${fmt(v)}</button>`).join('')}</div><p class="rubtxt">${EX.ds!=null?esc(RUB3.find(r=>r[0]===EX.ds)[1]):RUB3.map(r=>fmt(r[0])+': '+esc(r[1])).join(' · ')}</p>`
+     :`<p class="small muted">Desarrolla tu respuesta en papel. Cuando termines, muestra la respuesta modelo.</p><div class="row"><button class="btn ghost" id="op">Mostrar respuesta modelo</button></div>`):''}
+   <div class="row"><button class="btn ghost" id="bk">← Pregunta 2</button><button class="btn" id="fin" ${EX.ds!=null?'':'disabled'}>Terminar y ver nota</button></div></section></div>`;
+  startTick();
+  view.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(EX.dc!==k){EX.dc=k;EX.dopen=false;EX.ds=null}exP3()});
+  if($('#op'))$('#op').onclick=()=>{EX.dopen=true;exP3()};
+  view.querySelectorAll('.rub button').forEach(b=>b.onclick=()=>{EX.ds=+b.dataset.v;exP3()});
+  const sb=view.querySelector('[data-say]');if(sb)sb.onclick=()=>speak(sb,plain(d.h));
+  $('#bk').onclick=()=>{EX.stage='p2';exP2()};$('#fin').onclick=exEnd;
+}
+function exEnd(){
+  clearInterval(exTick);stopVoice();
+  const a=EX.c.reduce((s,c)=>s+c.score,0),b=EX.pn,c=EX.ds,n=a+b+c,mins=Math.round((Date.now()-EX.t0)/60000);
+  P.ex=(P.ex||[]).concat({t:Date.now(),a,b,c,n});const prev=P.pi[EX.pc.id];P.pi[EX.pc.id]=[Math.max(b,prev?prev[0]:0),Date.now()];save();EX.stage='end';
+  const msg=n>=9?'Sobresaliente.':n>=7?'Notable: repasa lo que te ha costado.':n>=5?'Aprobado: refuerza la parte más floja.':'Todavía no llega al 5: repasa el temario y repite.';
+  view.innerHTML=`<div class="wrap"><section class="card"><h2>Resultado del simulacro</h2>
+   <p class="big" style="color:${n>=5?'var(--ok)':'var(--bad)'}">${fmt(n)}</p><p class="muted">sobre 10 · ${mins} min · ${esc(msg)}</p>
+   <div class="parts"><div><span class="small muted">P1 · Cortas</span><br><b>${fmt(a)}</b> / 2</div><div><span class="small muted">P2 · PISA</span><br><b>${fmt(b)}</b> / 4</div><div><span class="small muted">P3 · Desarrollo</span><br><b>${fmt(c)}</b> / 4</div></div>
+   <p class="small muted">P1 y P3 son autoevaluadas: sé exigente al compararte con la respuesta modelo.</p>
+   <div class="row"><button class="btn" id="again">Otro simulacro</button><button class="btn ghost" id="hm">Inicio</button></div></section></div>`;
+  $('#again').onclick=()=>{EX=null;simulacro()};$('#hm').onclick=()=>{EX=null;go('inicio')};window.scrollTo(0,0);
+}
+/* ---------- arranque ---------- */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.querySelector('.zoom');if(z)z.remove()}});
+loadLocal();
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;QS=d.questions;CO=d.cortas;DV=d.desarrollo;PI=d.pisa;d.units.forEach(u=>U[u.n]=u);if(!location.hash)history.replaceState(null,'','#inicio');route()}).catch(()=>{view.innerHTML='<p>No se pudo cargar el contenido. Vuelve a abrir la página.</p>'});
+addEventListener('hashchange',route);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
